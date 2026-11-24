@@ -1,1 +1,4 @@
-flask
+Flask==3.0.3
+flask-cors==4.0.1
+PyMySQL==1.1.1
+Werkzeug==3.0.3

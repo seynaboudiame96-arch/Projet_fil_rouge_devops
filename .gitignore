@@ -1,1 +1,19 @@
-.env 
+# Variables d'environnement et secrets locaux
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.sqlite3
+
+# Système & éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

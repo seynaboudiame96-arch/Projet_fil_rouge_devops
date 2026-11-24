@@ -1,8 +1,148 @@
 <!DOCTYPE html>
-<html>
-<head><title>Projet DevOps</title></head>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portail Utilisateur — Projet Fil Rouge</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; background: #f7f8fa; color: #222; }
+    .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    h1, h2 { margin-top: 0; }
+    label { display: block; margin-top: 10px; font-weight: bold; font-size: 14px; }
+    input, textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    button { margin-top: 14px; padding: 10px 16px; border: none; border-radius: 4px; background: #1f6feb; color: #fff; cursor: pointer; font-weight: bold; }
+    button:hover { background: #1558c0; }
+    .msg { padding: 10px; border-radius: 4px; margin-bottom: 16px; display: none; }
+    .ok { background: #e6f4ea; color: #137333; display: block; }
+    .err { background: #fce8e6; color: #c5221f; display: block; }
+    .hidden { display: none; }
+  </style>
+</head>
 <body>
-  <h1>Bienvenue dans notre application Docker</h1>
-  <p>Frontend d�ploy� avec succ�s !</p>
+  <h1>Portail Utilisateur</h1>
+  <div id="msg" class="msg"></div>
+
+  <div id="auth-section">
+    <div class="card">
+      <h2>Créer un compte</h2>
+      <form id="register-form">
+        <label>Nom d'utilisateur</label>
+        <input type="text" id="reg-username" required />
+        <label>Email</label>
+        <input type="email" id="reg-email" required />
+        <label>Mot de passe</label>
+        <input type="password" id="reg-password" required />
+        <label>Bio (optionnel)</label>
+        <input type="text" id="reg-bio" />
+        <button type="submit">S'inscrire</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Se connecter</h2>
+      <form id="login-form">
+        <label>Email</label>
+        <input type="email" id="login-email" required />
+        <label>Mot de passe</label>
+        <input type="password" id="login-password" required />
+        <button type="submit">Connexion</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="profile-section" class="card hidden">
+    <h2>Mon profil</h2>
+    <p><strong>Email :</strong> <span id="prof-email"></span></p>
+    <form id="profile-form">
+      <label>Nom d'utilisateur</label>
+      <input type="text" id="prof-username" required />
+      <label>Bio</label>
+      <textarea id="prof-bio" rows="3"></textarea>
+      <button type="submit">Enregistrer les modifications</button>
+      <button type="button" id="logout-btn" style="background:#57606a; margin-left:8px;">Déconnexion</button>
+    </form>
+  </div>
+
+  <script>
+    let currentUser = null;
+    const msgEl = document.getElementById("msg");
+
+    function showMsg(text, isError = false) {
+      msgEl.textContent = text;
+      msgEl.className = "msg " + (isError ? "err" : "ok");
+    }
+
+    function renderSession(user) {
+      currentUser = user;
+      const authSec = document.getElementById("auth-section");
+      const profSec = document.getElementById("profile-section");
+      if (user) {
+        authSec.classList.add("hidden");
+        profSec.classList.remove("hidden");
+        document.getElementById("prof-email").textContent = user.email;
+        document.getElementById("prof-username").value = user.username;
+        document.getElementById("prof-bio").value = user.bio || "";
+      } else {
+        authSec.classList.remove("hidden");
+        profSec.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: document.getElementById("reg-username").value,
+          email: document.getElementById("reg-email").value,
+          password: document.getElementById("reg-password").value,
+          bio: document.getElementById("reg-bio").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showMsg(data.error || "Erreur d'inscription", true);
+      showMsg("Compte créé avec succès. Vous pouvez maintenant vous connecter.");
+      e.target.reset();
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: document.getElementById("login-email").value,
+          password: document.getElementById("login-password").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showMsg(data.error || "Connexion refusée", true);
+      showMsg("Connexion réussie.");
+      renderSession(data);
+    });
+
+    document.getElementById("profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const res = await fetch(`/api/profile/${currentUser.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: document.getElementById("prof-username").value,
+          bio: document.getElementById("prof-bio").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showMsg(data.error || "Mise à jour impossible", true);
+      renderSession(data);
+      showMsg("Profil mis à jour.");
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      renderSession(null);
+      showMsg("Déconnecté.");
+    });
+  </script>
 </body>
 </html>
