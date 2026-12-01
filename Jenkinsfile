@@ -86,11 +86,3 @@ pipeline {
         }
     }
 }
-```[cite: 1, 5, 7, 11]
-
-### Deux points à vérifier avant de commiter et pousser sur GitHub
-
-1. **Route de santé du backend :** vérifie dans `backend/app.py` si ta route de santé est bien `/health` (ou `/api/health`, etc.) et adapte la ligne `curl -fsS [http://host.docker.internal:5000/health](http://host.docker.internal:5000/health)` en conséquence[cite: 1, 7].
-2. **Configuration SMTP dans Jenkins :** pour que `emailext` envoie bien l'e-mail, il faudra renseigner ton serveur SMTP dans **Administrer Jenkins → System → Extended E-mail Notification**[cite: 1].
-
-Enregistre ce `Jenkinsfile`, pousse-le sur `main` (`git add Jenkinsfile && git commit -m "Update Jenkinsfile CI/CD" && git push origin main`), puis montre-moi le résultat du build ou ton `backend/app.py` si tu veux qu'on vérifie la route `/health` !
