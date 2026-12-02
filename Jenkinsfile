@@ -34,7 +34,7 @@ pipeline {
 
         stage('4. Déploiement Compose') {
             steps {
-                sh 'docker compose -f compose.yaml up -d --build'
+                sh 'docker-compose -f compose.yaml up -d --build'
             }
         }
 
