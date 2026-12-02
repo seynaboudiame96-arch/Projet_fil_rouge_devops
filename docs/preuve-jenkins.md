@@ -10,12 +10,13 @@
 
 ## 2. Historique et récapitulatif des builds
 
-| Build | Statut | Étape de blocage / Résultat | Observation |
-| :--- | :--- | :--- | :--- |
-| **#27** | ÉCHEC | `6. Envoyer vers Docker Hub` | Échec d'authentification Docker Hub (`non autorisé : nom d'utilisateur ou mot de passe incorrect`). |
-| **#28** | ÉCHEC | `6. Envoyer vers Docker Hub` | Même erreur d'authentification avant régénération du Personal Access Token (PAT). |
-| **#29** | SUCCÈS | Pipeline complet exécuté | Régénération du PAT Docker Hub (`jeton-jenkins`) : push réussi des tags `:29` et `:latest`. |
-| **#30** | SUCCÈS | Pipeline complet exécuté | Validation complète de bout en bout (build, déploiement Compose, smoke tests, push `:30` et `:latest`, nettoyage). |
+| Build | Statut | Durée | Étape de blocage / Résultat | Observation |
+| :--- | :--- | :--- | :--- | :--- |
+| **#26** | ÉCHEC | `00:04` | Pipeline interrompu | Échec d'exécution avant finalisation du pipeline. |
+| **#27** | ÉCHEC | `00:10` | `6. Envoyer vers Docker Hub` | Échec d'authentification Docker Hub (`non autorisé : nom d'utilisateur ou mot de passe incorrect`). |
+| **#28** | ÉCHEC | `00:17` | `6. Envoyer vers Docker Hub` | Même erreur d'authentification avant régénération du Personal Access Token (PAT). |
+| **#29** | SUCCÈS | `00:24` | Pipeline complet exécuté | Régénération du PAT Docker Hub (`jeton-jenkins`) : push réussi des tags `:29` et `:latest`. |
+| **#30** | SUCCÈS | `01:02` | Pipeline complet exécuté | Validation complète de bout en bout (build, déploiement Compose, smoke tests, push `:30` et `:latest`, nettoyage). |
 
 ---
 
@@ -25,7 +26,7 @@
 2. **Préparation configuration (`2. Préparation configuration`)** : Injection sécurisée du fichier `.env` via le credential Jenkins `fil-rouge-env` (`withCredentials`, valeurs masquées dans les logs).
 3. **Build des images (`3. Build des images`)** : Construction des images Docker frontend (Nginx) et backend (Flask/Python) taguées avec le numéro de build et `latest`.
 4. **Déploiement Compose (`4. Déploiement Compose`)** : Démarrage de la stack (`db`, `backend`, `frontend`) via `docker-compose -f compose.yaml up -d --build` et attente de l'état sain (`Healthy`) de la base MySQL.
-5. **Smoke tests (`5. Smoke tests`)** : Vérification de la disponibilité des services après démarrage.
+5. **Smoke tests (`5. Smoke tests`)** : Vérification de la disponibilité des services après démarrage (`curl -fsS`).
 6. **Push Docker Hub (`6. Push Docker Hub`)** : Authentification via `dockerhub-creds` et publication des images sur Docker Hub.
 7. **Post-actions (`Declarative: Post Actions`)** : Déconnexion de Docker Hub (`docker logout`), suppression du fichier `.env` temporaire (`rm -f .env`) et notification dans la console.
 
@@ -46,4 +47,5 @@
 ---
 
 ## 5. Captures d'écran (expurgées)
-- *(Ajouter ici les liens vers tes captures placées dans `docs/` : Stage View réussi, console/notification de succès, et build en échec).*
+- **Stage View / builds réussis :** `![Vue de scène succès](vue%20de%20sc%C3%A8ne%20-%20succ%C3%A8s.png)` et `![Build succès](build-success.png)`
+- **Builds en échec :** `![Build échec](build-echec.png)`
